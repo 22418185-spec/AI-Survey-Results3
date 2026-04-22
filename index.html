@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+
 <title>AI Marketing Analyzer</title>
 
 <style>
@@ -13,10 +14,8 @@ body {
   font-family: 'Cairo', sans-serif;
   color: white;
   background: radial-gradient(circle at top, #0f0c29, #1a1a40, #000);
-  overflow-x: hidden;
 }
 
-/* نجوم الخلفية */
 body::before {
   content: "";
   position: fixed;
@@ -34,10 +33,9 @@ body::before {
   to { transform: translateY(-500px); }
 }
 
-/* 🔥 جعل التصميم مرن لكل الشاشات */
 .chat-container {
   width: 90%;
-  max-width: 500px;
+  max-width: 520px;
   margin: 40px auto;
   background: rgba(40,40,40,0.75);
   backdrop-filter: blur(25px);
@@ -83,12 +81,11 @@ body::before {
   margin: 6px;
 }
 
-/* الأزرار */
 .buttons {
   display: flex;
   gap: 10px;
-  margin: 12px 6px;
   flex-wrap: wrap;
+  margin: 12px 6px;
 }
 
 .buttons button {
@@ -107,23 +104,14 @@ body::before {
 .buttons button:hover {
   background: linear-gradient(135deg, #00e5ff, #0077ff);
   color: white;
-  box-shadow: 0 0 15px #00e5ff;
-  transform: scale(1.05);
 }
 
-/* 🔥 لون الإجابة المختارة (أغمق + رسمي) */
 .buttons button.selected {
-  background: #003f7f !important;
+  background: #0a66ff !important;
   color: white !important;
-  border: 2px solid #1e90ff !important;
-  box-shadow: 0 0 12px rgba(30,144,255,0.4);
-  transform: scale(1.06);
-}
-
-/* 🔥 مهم: ما نقفل الزر (عشان تقدر تغيّر الإجابة) */
-.buttons button:disabled {
-  opacity: 1 !important;
-  color: white;
+  border: 2px solid #4db5ff !important;
+  box-shadow: 0 0 18px rgba(0, 140, 255, 0.9), 0 0 30px rgba(0, 100, 255, 0.6);
+  transform: scale(1.08);
 }
 </style>
 </head>
@@ -134,7 +122,7 @@ body::before {
 
 <div class="title-box">
   <h1>AI MARKETING ANALYZER</h1>
-  <p>تحليل تأثير التسويق بالذكاء الاصطناعي على العلامات التجارية الرقمية</p>
+  <p>تحليل تأثير الذكاء الاصطناعي على العلامات التجارية الرقمية</p>
   <div class="line"></div>
 </div>
 
@@ -146,6 +134,7 @@ body::before {
 
 let answers = [];
 let step = 0;
+let sent = false;
 
 let questions = [
 "تؤثر أدوات الذكاء الاصطناعي بشكل إيجابي على الحملات التسويقية الرقمية.",
@@ -208,36 +197,54 @@ function askQuestion() {
   }
 }
 
-/* 🔥 يسمح بتغيير الإجابة بدون قفل */
 function answer(value, btn) {
 
   let container = btn.parentElement;
 
+  if (container.classList.contains("answered")) return;
+
+  container.classList.add("answered");
+
   let buttons = container.querySelectorAll("button");
 
-  buttons.forEach(b => b.classList.remove("selected"));
+  buttons.forEach(b => {
+    b.classList.remove("selected");
+    b.disabled = true;
+  });
 
   btn.classList.add("selected");
 
   answers[step] = value;
 
+  step++;
+
   setTimeout(() => {
-    if (!container.classList.contains("answered")) {
-      container.classList.add("answered");
-      step++;
-      askQuestion();
-    }
-  }, 300);
+    askQuestion();
+  }, 250);
 }
 
-function finish() {
+async function finish() {
+
+  if (sent) return;
+  sent = true;
+
   let chat = document.getElementById("chat");
+
+  try {
+    await fetch("https://script.google.com/macros/s/AKfycbxi-xW6rn1gbqVElsIkCwLlZ4SoUw5a_IctzZCunnySK-knVpzwalrT_Hgh1FwA78D8/exec", {
+      method: "POST",
+      body: JSON.stringify({
+        answers: answers
+      }),
+      keepalive: true
+    });
+  } catch (e) {
+    console.log(e);
+  }
 
   let msg = document.createElement("div");
   msg.className = "bot";
-  msg.innerText =
-    "تم الانتهاء من جميع الأسئلة بنجاح.\n\n" +
-    "نشكر لك مشاركتك في هذا الاستبيان، لقد ساهمت في نجاح الدراسة وتحقيق أهدافها.";
+  msg.innerText = "تم إرسال إجاباتك بنجاح، شكراً لمشاركتك.";
 
   chat.appendChild(msg);
 
